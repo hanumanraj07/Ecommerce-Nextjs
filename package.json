@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "seed:admin": "node scripts/seed-admin.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",

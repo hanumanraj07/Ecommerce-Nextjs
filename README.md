@@ -34,6 +34,10 @@ A full-stack Next.js ecommerce application with a public storefront, persistent 
    ```bash
    npm run seed
    ```
+   To create or reset only the test admin account without changing product data:
+   ```bash
+   npm run seed:admin
+   ```
 6. Start the app:
    ```bash
    npm run dev
