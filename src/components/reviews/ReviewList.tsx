@@ -1,5 +1,6 @@
 import { connectToDatabase } from "@/lib/mongodb";
 import Review from "@/models/review";
+import ReviewForm from "@/components/reviews/ReviewForm";
 
 export default async function ReviewList({ productId }: { productId: string }) {
   await connectToDatabase();
@@ -23,6 +24,7 @@ export default async function ReviewList({ productId }: { productId: string }) {
           ))}
         </div>
       )}
+      <ReviewForm productId={productId} />
     </section>
   );
 }

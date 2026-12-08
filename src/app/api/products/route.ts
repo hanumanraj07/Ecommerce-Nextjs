@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import Product from "@/models/product";
 import { getCurrentUser } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
 
 export async function GET(request: Request) {
 	await connectToDatabase();
@@ -34,6 +35,8 @@ export async function POST(request: Request) {
 	let body: unknown;
 	try { body = await request.json(); } catch { return NextResponse.json({ success: false, message: "Malformed JSON" }, { status: 400 }); }
 	await connectToDatabase();
-	const product = await Product.create(body);
+	const product = await Product.create(body as Record<string, unknown>);
+	revalidatePath("/");
+	revalidatePath("/products");
 	return NextResponse.json({ success: true, data: product, message: "Product created" }, { status: 201 });
 }

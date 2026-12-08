@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connectToDatabase } from "@/lib/mongodb";
 import Order from "@/models/order";
+import { formatMoney } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       <div className="mt-5 flex flex-wrap gap-2">{statuses.map((item) => <Link key={item} href={`/admin/orders?status=${item}`} className={`rounded-full border px-3 py-1 text-sm ${status === item ? "bg-slate-950 text-white" : "bg-white"}`}>{item}</Link>)}</div>
       <div className="mt-6 overflow-x-auto rounded-xl bg-white">
         <table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="p-4">Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
-          <tbody>{orders.map((order) => <tr key={order._id.toString()} className="border-b"><td className="p-4"><Link href={`/admin/orders/${order._id}`} className="font-semibold text-blue-700">{order.orderNumber}</Link></td><td>{(order.user as unknown as { name: string }).name}</td><td>{order.items.length}</td><td>${order.total.toFixed(2)}</td><td>{order.status}</td></tr>)}</tbody>
+          <tbody>{orders.map((order) => <tr key={order._id.toString()} className="border-b"><td className="p-4"><Link href={`/admin/orders/${order._id}`} className="font-semibold text-blue-700">{order.orderNumber}</Link></td><td>{(order.user as unknown as { name: string }).name}</td><td>{order.items.length}</td><td>${formatMoney(order.total)}</td><td>{order.status}</td></tr>)}</tbody>
         </table>
       </div>
     </main>

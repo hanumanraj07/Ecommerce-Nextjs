@@ -2,12 +2,16 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import Product from "@/models/product";
 import { getCurrentUser } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
 	await connectToDatabase();
 	const { id } = await params;
 	const product = await Product.findOne({ _id: id, isActive: true }).lean();
 	if (!product) return NextResponse.json({ success: false, message: "Product not found" }, { status: 404 });
+	revalidatePath("/");
+	revalidatePath("/products");
+	revalidatePath(`/products/${id}`);
 	return NextResponse.json({ success: true, data: product });
 }
 
@@ -25,7 +29,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 	try { body = await request.json(); } catch { return NextResponse.json({ success: false, message: "Malformed JSON" }, { status: 400 }); }
 	await connectToDatabase();
 	const { id } = await params;
-	const product = await Product.findByIdAndUpdate(id, body, { new: true, runValidators: true });
+	const product = await Product.findByIdAndUpdate(id, body as Record<string, unknown>, { new: true, runValidators: true });
 	if (!product) return NextResponse.json({ success: false, message: "Product not found" }, { status: 404 });
 	return NextResponse.json({ success: true, data: product });
 }
@@ -41,5 +45,8 @@ export async function DELETE(_: Request, { params }: { params: Promise<{ id: str
 	const { id } = await params;
 	const product = await Product.findByIdAndUpdate(id, { isActive: false }, { new: true });
 	if (!product) return NextResponse.json({ success: false, message: "Product not found" }, { status: 404 });
+	revalidatePath("/");
+	revalidatePath("/products");
+	revalidatePath(`/products/${id}`);
 	return new NextResponse(null, { status: 204 });
 }

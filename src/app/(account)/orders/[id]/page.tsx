@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth-helpers";
 import { connectToDatabase } from "@/lib/mongodb";
 import Order from "@/models/order";
 import OrderActions from "@/components/orders/OrderActions";
+import { formatMoney } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <div className="rounded-xl border p-5">
           <h2 className="font-semibold">Items</h2>
-          {order.items.map((item) => <div key={item.product.toString()} className="mt-3 flex justify-between border-t pt-3"><span>{item.name} × {item.quantity}</span><span>${(item.price * item.quantity).toFixed(2)}</span></div>)}
+          {(order.items as Array<{ product: { toString(): string }; name: string; quantity: number; price: number }>).map((item) => <div key={item.product.toString()} className="mt-3 flex justify-between border-t pt-3"><span>{item.name} × {item.quantity}</span><span>${formatMoney(Number(item.price) * item.quantity)}</span></div>)}
         </div>
         <div className="rounded-xl border p-5">
           <h2 className="font-semibold">Shipping address</h2>
@@ -32,7 +33,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <div className="mt-6 rounded-xl border p-5">
         <h2 className="font-semibold">Status timeline</h2>
         <div className="mt-4 space-y-3">
-          {order.statusHistory.map((history, index) => <div key={index} className="border-l-2 border-blue-500 pl-4"><p className="font-semibold">{history.status}</p><p className="text-sm text-slate-500">{history.note} · {new Date(history.changedAt).toLocaleString()}</p></div>)}
+          {(order.statusHistory as Array<{ status: string; note: string; changedAt: Date }>).map((history, index) => <div key={index} className="border-l-2 border-blue-500 pl-4"><p className="font-semibold">{history.status}</p><p className="text-sm text-slate-500">{history.note} · {new Date(history.changedAt).toLocaleString()}</p></div>)}
         </div>
       </div>
       <div className="mt-6 flex justify-end"><OrderActions orderId={order._id.toString()} status={order.status} deliveredAt={order.deliveredAt?.toISOString()} /></div>

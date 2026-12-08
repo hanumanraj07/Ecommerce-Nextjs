@@ -93,7 +93,7 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
 			}
 
 			const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl");
-			router.replace(callbackUrl && callbackUrl.startsWith("/") ? callbackUrl : Routes.Dashboard);
+			router.replace(callbackUrl && callbackUrl.startsWith("/") ? callbackUrl : Routes.Home);
 			router.refresh();
 		} catch (submitError) {
 			setError(

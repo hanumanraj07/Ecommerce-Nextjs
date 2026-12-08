@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useCartStore } from "@/lib/stores/cart.store";
+import { formatMoney } from "@/lib/format";
 
 const checkoutSchema = z.object({
   fullName: z.string().trim().min(2, "Full name is required"),
@@ -21,7 +22,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const items = useCartStore((state) => state.items);
   const clearCart = useCartStore((state) => state.clearCart);
-  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const subtotal = items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
   const shippingFee = subtotal >= 100 ? 0 : subtotal === 0 ? 0 : 9.99;
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
@@ -66,10 +67,10 @@ export default function CheckoutPage() {
             <p className="font-semibold">Payment: Cash on Delivery</p>
           </section>
           <aside className="h-fit rounded-xl border p-5">
-            {items.map((item) => <div key={`${item.productId}:${item.variant}`} className="flex justify-between border-b py-2 text-sm"><span>{item.name} × {item.quantity}</span><span>${(item.price * item.quantity).toFixed(2)}</span></div>)}
-            <div className="mt-4 flex justify-between"><span>Subtotal</span><span>${subtotal.toFixed(2)}</span></div>
-            <div className="mt-2 flex justify-between"><span>Shipping</span><span>${shippingFee.toFixed(2)}</span></div>
-            <div className="mt-4 flex justify-between border-t pt-4 text-lg font-bold"><span>Total</span><span>${(subtotal + shippingFee).toFixed(2)}</span></div>
+            {items.map((item) => <div key={`${item.productId}:${item.variant}`} className="flex justify-between border-b py-2 text-sm"><span>{item.name} × {item.quantity}</span><span>${formatMoney(Number(item.price) * item.quantity)}</span></div>)}
+            <div className="mt-4 flex justify-between"><span>Subtotal</span><span>${formatMoney(subtotal)}</span></div>
+            <div className="mt-2 flex justify-between"><span>Shipping</span><span>${formatMoney(shippingFee)}</span></div>
+            <div className="mt-4 flex justify-between border-t pt-4 text-lg font-bold"><span>Total</span><span>${formatMoney(subtotal + shippingFee)}</span></div>
             <button type="submit" disabled={isSubmitting} className="mt-6 w-full rounded bg-slate-950 px-5 py-3 font-semibold text-white disabled:opacity-60">{isSubmitting ? "Placing order..." : "Place order"}</button>
           </aside>
         </form>

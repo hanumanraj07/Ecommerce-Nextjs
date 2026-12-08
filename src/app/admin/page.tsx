@@ -3,6 +3,7 @@ import Order from "@/models/order";
 import Product from "@/models/product";
 import User from "@/models/user";
 import RevenueEntry from "@/models/revenue-entry";
+import { formatMoney } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export default async function AdminDashboard() {
   const cards = [
     ["Total orders", totalOrders], ["Pending", pending], ["In progress", inProgress], ["Delivered", delivered],
     ["Cancelled / rejected", cancelledRejected], ["Return requests", returnRequests], ["Total products", totalProducts],
-    ["Low stock", lowStock], ["Customers", totalCustomers], ["Today's revenue", `$${(todayRevenue[0]?.total || 0).toFixed(2)}`],
+    ["Low stock", lowStock], ["Customers", totalCustomers], ["Today's revenue", `$${formatMoney(todayRevenue[0]?.total || 0)}`],
   ];
   const recent = await Order.find().populate("user", "name email").sort({ createdAt: -1 }).limit(8).lean();
   return (
@@ -39,7 +40,7 @@ export default async function AdminDashboard() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead><tr className="border-b"><th className="py-3">Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
-            <tbody>{recent.map((order) => <tr key={order._id.toString()} className="border-b"><td className="py-3"><a href={`/admin/orders/${order._id}`} className="font-semibold text-blue-700">{order.orderNumber}</a></td><td>{(order.user as unknown as { name: string }).name}</td><td>${order.total.toFixed(2)}</td><td>{order.status}</td></tr>)}</tbody>
+            <tbody>{recent.map((order) => <tr key={order._id.toString()} className="border-b"><td className="py-3"><a href={`/admin/orders/${order._id}`} className="font-semibold text-blue-700">{order.orderNumber}</a></td><td>{(order.user as unknown as { name: string }).name}</td><td>${formatMoney(order.total)}</td><td>{order.status}</td></tr>)}</tbody>
           </table>
         </div>
       </section>

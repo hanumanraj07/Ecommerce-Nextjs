@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   const cart = await Cart.findOne({ user: user.id });
   if (!cart || cart.items.length === 0) return NextResponse.json({ success: false, message: "Your cart is empty" }, { status: 409 });
 
-  const items = [];
+  const items: Array<{ product: mongoose.Types.ObjectId; name: string; image: string; price: number; variant: string; quantity: number }> = [];
   let subtotal = 0;
   for (const row of cart.items) {
     const product = await Product.findOne({ _id: row.product, isActive: true });

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth-helpers";
 import { connectToDatabase } from "@/lib/mongodb";
 import Order from "@/models/order";
+import { formatMoney } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           <Link key={order._id.toString()} href={`/orders/${order._id}`} className="block rounded-xl border p-5">
             <div className="flex items-center justify-between">
               <div><p className="font-semibold">{order.orderNumber}</p><p className="mt-1 text-sm text-slate-500">{order.items.length} items · {new Date(order.createdAt).toLocaleDateString()}</p></div>
-              <div className="text-right"><p className="font-bold">${order.total.toFixed(2)}</p><p className="mt-1 text-sm text-blue-700">{order.status}</p></div>
+              <div className="text-right"><p className="font-bold">${formatMoney(order.total)}</p><p className="mt-1 text-sm text-blue-700">{order.status}</p></div>
             </div>
           </Link>
         ))}

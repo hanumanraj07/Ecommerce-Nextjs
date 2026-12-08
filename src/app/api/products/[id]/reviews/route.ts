@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import Review from "@/models/review";
 import Product from "@/models/product";
 import Order from "@/models/order";
+import { revalidatePath } from "next/cache";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   await connectToDatabase();
@@ -38,5 +39,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
   const stats = await Review.aggregate([{ $match: { product: (await Product.findById(id))._id } }, { $group: { _id: null, rating: { $avg: "$rating" }, count: { $sum: 1 } } }]);
   await Product.findByIdAndUpdate(id, { rating: stats[0]?.rating || 0, numReviews: stats[0]?.count || 0 });
+  revalidatePath(`/products/${id}`);
   return NextResponse.json({ success: true, message: "Review saved" }, { status: 201 });
+}
+
+export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+  await connectToDatabase();
+  const { id } = await params;
+  const review = await Review.findOneAndDelete({ product: id, user: user.id });
+  if (!review) return NextResponse.json({ success: false, message: "Review not found" }, { status: 404 });
+  const stats = await Review.aggregate([
+    { $match: { product: review.product } },
+    { $group: { _id: null, rating: { $avg: "$rating" }, count: { $sum: 1 } } },
+  ]);
+  await Product.findByIdAndUpdate(id, { rating: stats[0]?.rating || 0, numReviews: stats[0]?.count || 0 });
+  revalidatePath(`/products/${id}`);
+  return new NextResponse(null, { status: 204 });
 }
